@@ -88,7 +88,7 @@ The application features a custom **Dark Navy (#0f172a)** theme, providing a pro
 
 3.  **Set up MySQL (required — the app cannot run without it)**
     - Install **MySQL 8.0 or higher** and make sure the server is running.
-    - Import the schema. This creates the `company_management` database, 18 tables, and seed data (94 people, plus departments, projects, products and orders):
+    - Import the schema. This creates the `company_management` database, 18 tables, and seed data (40 people, plus departments, projects, products and orders):
       ```bash
       mysql -u root -p < Database/schema.sql
       ```
