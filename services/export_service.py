@@ -12,6 +12,8 @@ import csv
 import os
 
 from models.employee_repository import EmployeeRepository
+from models.order_repository import OrderRepository
+from models.product_repository import ProductRepository
 from utils.logger import setup_logger
 
 logger = setup_logger(__name__)
@@ -37,13 +39,42 @@ class ExportService:
         "salary_rate",
     ]
 
-    def __init__(self, employee_repo=None):
+    ORDER_COLUMNS = [
+        "order_id",
+        "order_date",
+        "total_amount",
+        "status",
+        "customer_name",
+        "salesman_name",
+        "salesman_id",
+        "customer_id",
+    ]
+
+    PRODUCT_COLUMNS = [
+        "product_id",
+        "product_name",
+        "product_type",
+        "unit_price",
+        "warehouse_name",
+        "qty",
+        "reorder_level",
+        "warehouse_product_id",
+        "warehouse_id",
+    ]
+
+    def __init__(self, employee_repo=None, order_repo=None, product_repo=None):
         """
         Args:
             employee_repo: Optional repository to use (for testing).
                 Defaults to the real EmployeeRepository.
+            order_repo: Optional repository to use (for testing).
+                Defaults to the real OrderRepository.
+            product_repo: Optional repository to use (for testing).
+                Defaults to the real ProductRepository.
         """
         self.employee_repo = employee_repo or EmployeeRepository()
+        self.order_repo = order_repo or OrderRepository()
+        self.product_repo = product_repo or ProductRepository()
 
     def export_employees(self, filepath, **filters):
         """
@@ -60,6 +91,36 @@ class ExportService:
         """
         employees = self.employee_repo.get_all(**filters)
         return self._write_csv(filepath, self.EMPLOYEE_COLUMNS, employees)
+
+    def export_orders(self, filepath, **filters):
+        """
+        Export orders to a CSV file.
+
+        Args:
+            filepath: Path of the CSV file to write.
+            **filters: Same filters as OrderRepository.get_all
+                (salesman_id, status, search_term).
+
+        Returns:
+            int: Number of order rows written (header not counted).
+        """
+        orders = self.order_repo.get_all(**filters)
+        return self._write_csv(filepath, self.ORDER_COLUMNS, orders)
+
+    def export_products(self, filepath, **filters):
+        """
+        Export products to a CSV file.
+
+        Args:
+            filepath: Path of the CSV file to write.
+            **filters: Same filters as ProductRepository.get_all
+                (supervisor_id, search_term).
+
+        Returns:
+            int: Number of product rows written (header not counted).
+        """
+        products = self.product_repo.get_all(**filters)
+        return self._write_csv(filepath, self.PRODUCT_COLUMNS, products)
 
     @staticmethod
     def _write_csv(filepath, columns, rows):
