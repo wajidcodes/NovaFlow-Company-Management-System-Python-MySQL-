@@ -25,6 +25,10 @@
 ### 📊 Project & Work Logs
 - **Project Tracking**: Manage generic projects with budgets, timelines, and locations.
 - **Work Logs**: Employees can submit daily work hours logged against specific projects.
+
+### 📤 Data Export
+- **CSV Export**: Export employees, orders and products to CSV files with `python export_data.py` — no new dependency, read-only, the main app is untouched. See [CSV Export](#csv-export) below.
+
 ## Screenshots
 
 ![NovaFlow login screen](Images/novaflow_login_screenshot.png)
@@ -55,11 +59,12 @@ The application features a custom **Dark Navy (#0f172a)** theme, providing a pro
 ```text
 .
 ├── main.py                 # Application entry point
+├── export_data.py          # Standalone CSV export runner
 ├── Database/               # schema.sql, Schema_legacy.sql, add_project.sql
 ├── config/                 # Database configuration (database.py)
 ├── dialogs/                # UI dialogs
 ├── models/                 # Data models
-├── services/               # Business logic
+├── services/               # Business logic (includes export_service.py)
 ├── utils/                  # Helper utilities
 ├── views/                  # UI views
 ├── Users/                  # User-related modules
@@ -104,6 +109,27 @@ The application features a custom **Dark Navy (#0f172a)** theme, providing a pro
     ```bash
     python main.py
     ```
+
+---
+
+## 📤 CSV Export
+Export employees, orders and products to CSV files. The export code lives in two new files that only read through the existing repositories — nothing in the main app imports them, so the app works exactly as before even if they are removed.
+- `services/export_service.py` — `ExportService` with `export_employees`, `export_orders` and `export_products`. Each method returns the number of data rows written; a file with no matching rows still gets its header row. Uses only Python's standard `csv` module, no new dependency.
+- `export_data.py` — standalone command-line runner for the export service.
+**Run it** (needs the same MySQL setup as the main app — imported schema and a filled `.env`, see [Installation & Setup](#installation--setup)):
+```
+python export_data.py
+python export_data.py --only employees orders
+python export_data.py --output-dir my_exports
+```
+By default it writes all three files into an `exports/` folder:
+| File | Columns |
+| --- | --- |
+| `employees.csv` | person_id, name, email, person_type, department_name, phone, is_active, supervisor_name, salary_rate |
+| `orders.csv` | order_id, order_date, total_amount, status, customer_name, salesman_name, salesman_id, customer_id |
+| `products.csv` | product_id, product_name, product_type, unit_price, warehouse_name, qty, reorder_level, warehouse_product_id, warehouse_id |
+Filters work the same as the repositories: `export_employees` takes `department_id`, `supervisor_id`, `person_type`, `is_active` and `search_term`; `export_orders` takes `salesman_id`, `status` and `search_term`; `export_products` takes `supervisor_id` and `search_term`.
+**Note:** the export has not been run against a live MySQL database yet, and there is no button for it in the app UI — it is a command-line tool for now.
 
 ---
 
