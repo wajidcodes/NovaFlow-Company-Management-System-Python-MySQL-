@@ -128,6 +128,7 @@ By default it writes all three files into an `exports/` folder:
 | `employees.csv` | person_id, name, email, person_type, department_name, phone, is_active, supervisor_name, salary_rate |
 | `orders.csv` | order_id, order_date, total_amount, status, customer_name, salesman_name, salesman_id, customer_id |
 | `products.csv` | product_id, product_name, product_type, unit_price, warehouse_name, qty, reorder_level, warehouse_product_id, warehouse_id |
+
 Filters work the same as the repositories: `export_employees` takes `department_id`, `supervisor_id`, `person_type`, `is_active` and `search_term`; `export_orders` takes `salesman_id`, `status` and `search_term`; `export_products` takes `supervisor_id` and `search_term`.
 **Note:** the export has not been run against a live MySQL database yet, and there is no button for it in the app UI — it is a command-line tool for now.
 
