@@ -14,6 +14,7 @@ from services.auth_service import AuthService
 from views.dashboard_view import DashboardView
 from dialogs.login import LoginWindow
 from Style.theme_manager import ThemeManager
+from Style.theme_toggle import ThemeToggle
 
 # Setup logging
 logger = setup_logger(__name__)
@@ -43,6 +44,7 @@ class App:
         """Display login screen"""
         self.clear_root()
         self.login_view = LoginWindow(self.root, self.on_login_success)
+        self._add_theme_toggle()
 
     def on_login_success(self, user_data):
         """Handle successful login"""
@@ -55,6 +57,7 @@ class App:
         self.clear_root()
         # Initialize Dashboard View
         DashboardView(self.root, self.current_user, self.logout)
+        self._add_theme_toggle()
 
     def logout(self):
         """Handle logout"""
@@ -67,6 +70,17 @@ class App:
         """Clear all widgets from root"""
         for widget in self.root.winfo_children():
             widget.destroy()
+
+    def _add_theme_toggle(self):
+        """Add the light/dark theme toggle at the top-right.
+
+        Called at the end of show_login() and show_dashboard() because
+        clear_root() destroys all root children. ThemeToggle has no
+        place() helper, so its button is placed directly.
+        """
+        toggle = ThemeToggle(self.root, self.root)
+        toggle.button.place(relx=1.0, x=-12, y=12, anchor="ne")
+        toggle.button.lift()
 
 if __name__ == "__main__":
     try:
