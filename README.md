@@ -43,6 +43,10 @@ The application features a custom **Dark Navy (#0f172a)** theme, providing a pro
 - **Validation**: Real-time form validation with clear error messages.
 - **Responsive Forms**: Scrollable inputs for data-heavy entry screens.
 
+### Light theme
+
+A toggle button at the top-right of the window switches between the dark navy theme and a light theme. The ttk styles and the window background switch with it. Some widgets with hard-coded colours keep their colours until the view is recreated. The light theme lives in `Style/light_theme.py` and the toggle button in `Style/theme_toggle.py`.
+
 ---
 
 ## Technology Stack
